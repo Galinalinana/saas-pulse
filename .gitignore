@@ -1,0 +1,24 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+keys/
+*service-account*.json
+
+# Private working notes
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Generated data and logs
+data/
+logs/
+
+# dbt build output
+target/
+dbt_packages/
