@@ -1,4 +1,4 @@
-"""Extract new and changed rows from the source Postgres database into files."""
+"""Extract new and changed rows from the source Postgres database to Google Cloud Storage."""
 
 import argparse
 import json
@@ -8,18 +8,19 @@ from pathlib import Path
 
 import psycopg
 from dotenv import load_dotenv
+from google.cloud import storage
 from psycopg import sql
 from psycopg.rows import dict_row
 
 TABLES = ["accounts", "plans", "plan_prices", "subscriptions", "invoices", "payments"]
 
 # Extracted files: data/raw/<table>/<start>_<end>/<time of this run>.jsonl
+# In the bucket they have the same path, without "data/"
 OUTPUT_DIR = Path("data/raw")
 
 
 def connect():
     """Open a connection to Postgres that uses UTC and returns each row as a dict."""
-    load_dotenv()
     return psycopg.connect(
         host="127.0.0.1",
         port=5432,
@@ -48,8 +49,15 @@ def save_rows(rows, path):
             file.write("\n")
 
 
+def upload_file(bucket, path):
+    """Upload a file to the bucket. Never overwrite a file that is already there."""
+    blob_name = path.relative_to("data").as_posix()
+    blob = bucket.blob(blob_name)
+    blob.upload_from_filename(path, if_generation_match=0)
+
+
 def parse_args():
-    parser = argparse.ArgumentParser(description="Extract new and changed rows into files.")
+    parser = argparse.ArgumentParser(description="Extract new and changed rows to Cloud Storage.")
     parser.add_argument("--start", type=date.fromisoformat, required=True,
                         help="first day to extract (YYYY-MM-DD)")
     parser.add_argument("--end", type=date.fromisoformat,
@@ -63,6 +71,8 @@ def parse_args():
 
 def main():
     args = parse_args()
+    load_dotenv()
+    bucket = storage.Client().bucket(os.environ["GCS_BUCKET"])
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
     with connect() as conn:
@@ -70,9 +80,10 @@ def main():
             rows = fetch_rows(conn, table, args.start, args.end)
             if not rows:
                 print(f"{table}: no changes")
-                continue    
+                continue
             path = OUTPUT_DIR / table / f"{args.start}_{args.end}" / f"{run_id}.jsonl"
             save_rows(rows, path)
+            upload_file(bucket, path)
             print(f"{table}: {len(rows)} rows -> {path}")
 
 
