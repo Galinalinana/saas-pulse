@@ -1,0 +1,11 @@
+# How dbt connects to BigQuery. There are no keys here: it uses your own Google login.
+saaspulse:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GOOGLE_CLOUD_PROJECT') }}"
+      dataset: saaspulse
+      location: us-central1
+      threads: 4

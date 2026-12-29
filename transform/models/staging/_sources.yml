@@ -1,0 +1,11 @@
+sources:
+  - name: raw
+    schema: saaspulse_raw
+    description: Rows from the extracted files, loaded without changes. Every column is a STRING, and a row can appear more than once.
+    tables:
+      - name: accounts
+      - name: plans
+      - name: plan_prices
+      - name: subscriptions
+      - name: invoices
+      - name: payments

@@ -1,0 +1,12 @@
+name: saaspulse
+version: "1.0.0"
+profile: saaspulse
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  saaspulse:
+    staging:
+      +materialized: view
+      +schema: staging  # builds in the dataset saaspulse_staging

@@ -1,4 +1,7 @@
+dbt-bigquery==1.12.5
+dbt-core==1.12.8
 Faker==40.83.0
+google-cloud-bigquery==3.47.2
 google-cloud-storage==3.18.2
 psycopg[binary]==3.3.11
 python-dotenv==1.2.4
