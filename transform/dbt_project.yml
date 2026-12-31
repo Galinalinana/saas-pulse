@@ -10,3 +10,6 @@ models:
     staging:
       +materialized: view
       +schema: staging  # builds in the dataset saaspulse_staging
+    marts:
+      +materialized: table
+      +schema: marts  # builds in the dataset saaspulse_marts
